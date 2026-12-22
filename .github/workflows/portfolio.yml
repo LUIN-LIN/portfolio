@@ -1,8 +1,14 @@
 name: Publish portfolio
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portfolio.yml']
 
 permissions: {}
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
 
 jobs:
   prepare:
@@ -11,91 +17,430 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Copy and verify the 8 films and site files
+      - name: Prepare pages and verify each film and asset
         shell: python
+        env:
+          # SHA-256, exact byte count, and destination path for each public file.
+          PUBLIC_FILES: |
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 404.html
+            919f2baa40c47dd82625121b559aaaaa2acfaf616384f994cfa8d6ac09959abc    27227 assets/app.js
+            0b2e4a683b17989b02d7f41620e09ac9446d17c3e0eac9040835f61086a1e0df    29728 assets/content.json
+            716662cd5bfa8ef01097d8a0ea5312d7b32003c3d6d532f250d6a89bc7683863      261 assets/favicon.svg
+            cbdb01135ace4a5fb08e74d8f12cffc8de14f98f73ae6c4a833988707955db8a   767884 assets/felt-animation/cover-0213-20.webp
+            9444ecf71c1ecf890e84fb088995d37fae1d165e58c14008ab76faf47b609352     1281 assets/felt-animation/stream/index.m3u8
+            65e6e268f5cf1acc6d197c2a6e49050d066804d259da4da9012894438b16ade0  1425604 assets/felt-animation/stream/part-000.ts
+            6f2799a44acfddd4b5061974a3f2dc5192384b3409286ff52e32206cac8ace6f  1188348 assets/felt-animation/stream/part-001.ts
+            877ea56b57a5e38c3a953620617b975b3eee17c31d4e39d368a9d6a86a52b605  1134768 assets/felt-animation/stream/part-002.ts
+            f6b6436d6fa00bce32e9df85fe2b46f8c0f13cf8d9bf9d07bc4844179a251d58  1267120 assets/felt-animation/stream/part-003.ts
+            4783c57d3c1298290e79aad264f85bbf1eed93378f907f786ab13cb23cb624b2  1187784 assets/felt-animation/stream/part-004.ts
+            ac488dd0543d4948365036a3da18a20cbb8a178fbe18acf83a434df939ffa46d  1234032 assets/felt-animation/stream/part-005.ts
+            48cb17dab32e27145140e87089727d08a2f796c105fdf6d911db7e622a64bc74  1286484 assets/felt-animation/stream/part-006.ts
+            7fafbb626a92950a09eacf1bcb2a0d5052b143cb4b3887b472d4f4f9aadd0ac0  1086640 assets/felt-animation/stream/part-007.ts
+            845ed39293e9355603174c84bea6e44bf91883051e7ce1d77eb4a414c2440941  1082316 assets/felt-animation/stream/part-008.ts
+            cd0df48986728bc9943fb0112ea7be59413b05e11360d246476836d1f6579802  1373340 assets/felt-animation/stream/part-009.ts
+            80ccfbc9e253ed5d951e64b00669b21a1fa6223a8aa5e27ca576c78e0c47217c  1181016 assets/felt-animation/stream/part-010.ts
+            0ea6ce54fd6c946d839c2f14f9814eac1d48550d0ec1b0d5118e1fd59ffab8a0  1188348 assets/felt-animation/stream/part-011.ts
+            1c2164f08da9ebe558ba12f1a2e9cd39bf4da2979f1f3ed751f2329454d54d2a  1130068 assets/felt-animation/stream/part-012.ts
+            18629cf282bcd5c085338d6914842a597ab223d942b9b7b0bc55f01314eef836  1299268 assets/felt-animation/stream/part-013.ts
+            6f54e7d080275bf7f91ef3bb3f5059febc876a21d89d510044094ae31630b3d9  1184400 assets/felt-animation/stream/part-014.ts
+            c19227ee3eea7dbc67b45d8dc730687ec2c757a276d9982b53044aced65be538  1246816 assets/felt-animation/stream/part-015.ts
+            fe2ca46d2700877a5d0fd9286705eb3322854b9d3a0ec91b0eb187844e81886f  1220120 assets/felt-animation/stream/part-016.ts
+            6386506ebd806dbdbf783248efffff0a860f915cfbd4cca73eb2f5913c32a84e  1137212 assets/felt-animation/stream/part-017.ts
+            05ae5f1835c207d3ddcf4ff5618fd7cae64e5d447bc8547a2e23f9690e52fe16  1142664 assets/felt-animation/stream/part-018.ts
+            18c22f01148514c5ed1a89a4aea33740e3ad2b45bc8a6f45e392e08ef8d3c832  1284980 assets/felt-animation/stream/part-019.ts
+            8bb12d9b3c587e7777224f99348fdb17f8745679c10cc1af03aaa724e4965c26  1315624 assets/felt-animation/stream/part-020.ts
+            25f9652f6de8bf3a5188d7e99a13bc2abb7103b043674e459b633ee1aa78073a  1097920 assets/felt-animation/stream/part-021.ts
+            de9cc4d5e28177c8a4381f9edf69049ec932ec0dc87355d085f5b29c9cf52f1f  1216172 assets/felt-animation/stream/part-022.ts
+            f582641542bd4c0181782e6c068718829b9bc2e7b337062b7e97dc9e94bfeed2  1277272 assets/felt-animation/stream/part-023.ts
+            de4afb2d3a2dbbafc5443e22875aa931c511c184b257b40c81829afbb8061531  1277272 assets/felt-animation/stream/part-024.ts
+            0dded8f79232ee3da727291a67dbc38e15a761f86a72287db87165d93c8b97ad  1180640 assets/felt-animation/stream/part-025.ts
+            0f6d492aa5bff1b58af748c218f61daee60329c81b8f4949999aa4d3dd27c8b9  1138528 assets/felt-animation/stream/part-026.ts
+            0e8a76db744e34b8f0c38593843fd83e131722816448b55a4c5c584daf922110  1108448 assets/felt-animation/stream/part-027.ts
+            21d1bdec1d35bcf87ddef3f84db73f015c419a2442abd9cfc74b108a13cb7583  1244748 assets/felt-animation/stream/part-028.ts
+            47d3328a3552d1649ddbf73d86fc86636bfde9a235b52a3db3b6387056af90b1  1350968 assets/felt-animation/stream/part-029.ts
+            4efd0c1681e22d156d9416f7b7144b85b3fe295f96008406f4edd46dd58d53d0  1151312 assets/felt-animation/stream/part-030.ts
+            5b5c76a0325f8ad34ed22068c7db85c86ca10f3bae7ac0e158c3034b2fb74242  1223880 assets/felt-animation/stream/part-031.ts
+            95354296df867afc483336fde83fb82624192585450cd6989a324dc3151d5aa1  1183648 assets/felt-animation/stream/part-032.ts
+            161c7d2444286a9e7d1794c3b976166402af5c514de0ec1ba842fd80a2bc8cb6  1127060 assets/felt-animation/stream/part-033.ts
+            938790ff521232f62ef48d536fca571cbc9448b6e2aa41dd41375ec358af82f5  1262796 assets/felt-animation/stream/part-034.ts
+            7654d8f2ebac8439a1bb45af3cbd8fe6fcf9fe83d35c48ebd8596c65a20e0711  1175376 assets/felt-animation/stream/part-035.ts
+            4c7fda8398888f65a4e276b91dfc652dc765aaea100f5263191fc822ba0c9225   768356 assets/felt-animation/stream/part-036.ts
+            e62c264ece91909cad9de1a40300641781270025d5216a81a6fc454998f90c21    36096 assets/felt-animation/stream/part-037.ts
+            b392890088a6e9e272afc873bd95dc7f341c526af52c7abe19ec8abf141f88aa      332 assets/fonts/README.txt
+            b0ae3e89a7d3ef2b1838bb4b1ceb0b17cc3435af061eee809d76aa623ff116e9    48280 assets/fonts/dm-sans-400.ttf
+            b79a2ea7a38f33fd96a282fadb9ce97626bb0724a44d21075859f0e50239993a    48280 assets/fonts/dm-sans-600.ttf
+            77501352ab642949a4bc3cc15c82ac38c6ad29711fbf8e916e469541943b9aae    47392 assets/fonts/portfolio-script.ttf
+            9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1     4482 assets/fonts/sans-OFL.txt
+            f354ef1e7256644b320c5e1d9a07a819c2e2b930166003c96680894f9fba81be     4409 assets/fonts/script-OFL.txt
+            d4d43d1d1466f99ac2783174bff7860d1dff45120862809cb13a964746d83288   214468 assets/judgment-game/cover-0115-60.webp
+            f860e450f52e7cbd6afacef99444a0718579daaf7aa6ea6fd73e58020ff7c5f2      801 assets/judgment-game/stream/index.m3u8
+            d9fb334cbdcea17ba923953b8f7a481f6f6183528eb3823ea909619e58ff998f   809716 assets/judgment-game/stream/part-000.ts
+            e031b2a572230ed855c04546243648b7cb847c78b0f084dba63be3b5d488d1a5   738652 assets/judgment-game/stream/part-001.ts
+            bdff439ee541317e9e9911f473c7645148e0ef32be8b0d78948616850cd61a38   854084 assets/judgment-game/stream/part-002.ts
+            fcc93ace6b04dc1c04a6dcab709a9ee7ad8a94e415b4fd874318e5d8ae470eab   615512 assets/judgment-game/stream/part-003.ts
+            ab5b617aec07488eb9f9404e775c088e099132c19b66a2d2eec5c38f5ff1a1bf   747488 assets/judgment-game/stream/part-004.ts
+            a1a14633a35cf9a2b0b9f63d42c1bc872f8d47bb6dca47f4c49308137f3aecbf   941692 assets/judgment-game/stream/part-005.ts
+            7706464121dcdf9778a019a2619f409cacb4a001fa5e50244822d511d5e7a638   632996 assets/judgment-game/stream/part-006.ts
+            61976014fe2fa31e63da2e8c57d86b8b1590b5f4e2f502470b766530f21a5847   665144 assets/judgment-game/stream/part-007.ts
+            271ce0f3145692f92de3be80cd79404b2630356beb051fb8e4f800ff1ef9c7c6   615700 assets/judgment-game/stream/part-008.ts
+            105d1b56294bb046c665998379234b0feed8a0b8be0bf7bed38b45fd73d0a6c8   696164 assets/judgment-game/stream/part-009.ts
+            ac5457c7bd8afacb0308076728b8aac5b1d59302ef57123f4e9fe325809fe32f   769108 assets/judgment-game/stream/part-010.ts
+            9f6c9cde2650ff6c206014e9400f602223911f43f2c2fff587ec3535700419a5   645216 assets/judgment-game/stream/part-011.ts
+            72f5acd97d28e26adee589b2390985a2dee6b0d744b4c57e5caaf2f0c6704b2b   583740 assets/judgment-game/stream/part-012.ts
+            4e6ad6520a8dfecbbc30e9341dc761e7fb6f541ee5ac59b03676d4e24390b276   595020 assets/judgment-game/stream/part-013.ts
+            f2dc6ad173d3107fff6e10012cf463147821016b9be3ad7c1a3ea737c27a20f0   847316 assets/judgment-game/stream/part-014.ts
+            17416d08d754c599af5531f6e2016ee199deaf4e86a08d69f4bf685675f50043  1388380 assets/judgment-game/stream/part-015.ts
+            706d9ebfa17c0eff76d6cf7e134c9748141ae492755f80a0764b63f6afc32e3c  1253020 assets/judgment-game/stream/part-016.ts
+            8ae1cdc5e8248d8c67636b32f34fb92664625dba04461bace375943a37cc176f  1092844 assets/judgment-game/stream/part-017.ts
+            5444b18a6ebe9ba972a77d3b31340b0169a340b13695e9e869956bae079aaac5  1359240 assets/judgment-game/stream/part-018.ts
+            110274c6a9e035c0873bd52679cff7add664997d149567a70abe3c3619c8abff   795052 assets/judgment-game/stream/part-019.ts
+            b0a116de89999c1b7dee8298397e435163b5e7600af26237605f214bbf840de0   522076 assets/judgment-game/stream/part-020.ts
+            1b6ba265eee544b1fbbd8270be44858d74fa3eae53b716a6c2c55d765e32e774    21620 assets/judgment-game/stream/part-021.ts
+            f0ca2bb5b6bb21d768b70c99446a7bac92d325ede7722e919ee0702d8dc4a1f5     2048 assets/media-stream.js
+            01d79f25d0ba522443c1a2347763ee47528b1c4a0e515c6cc42ee487c1c7ca0e   457508 assets/mystery/cover-last-frame.webp
+            d8bad459957d9251b1515a5b9bbe8c1a3461769b552f888b1137ebd95404cf3c 23198542 assets/mystery/ep01-web.mp4
+            c3930c530e002c9a23560d160640f5ec0736a35e817ba73244e93ee198475e1b  1280284 assets/night-records/cover-0020-clean.webp
+            beac009e8c6dffc528e8b53c21bc98ec5df038af015cf24eba0dec483938c91b     1251 assets/night-records/stream/index.m3u8
+            33be85c569ce6ada00245689afbf972aabcba3ab11a6408fe6a3c69515dda567  1345140 assets/night-records/stream/part-000.ts
+            6e2c38403a5c8b825a4fa4db2457e63379a41e257146a962f21fd806b967ecbf  1254712 assets/night-records/stream/part-001.ts
+            0c975b3b3b09d49904e93541fd5d17acc469e1d0ac06418a96e83060ae7d2e23  1174060 assets/night-records/stream/part-002.ts
+            8d52a821bcc9e2d3ebe8d88275e26713d600554df5b6ed531546133e2fdbbf42  1219180 assets/night-records/stream/part-003.ts
+            e8d302dc956b3d84df3446002fe7f879b1900c71e96988db372c27a42ae32080  1181204 assets/night-records/stream/part-004.ts
+            542b6d7de921673411c4e6b4e07600bad7c4f9b9827b325b7d941ea7cab19db3  1232528 assets/night-records/stream/part-005.ts
+            64cc787bff970bdfde6f006cf9253a82b4da6ea9634abb18b349e84b0668fc94  1250952 assets/night-records/stream/part-006.ts
+            ebc8166acb09658f46ada9c05435d8c55a7c108896cfae9454bfebb236b53ca5  1145860 assets/night-records/stream/part-007.ts
+            df4d7e3381cfd1280bb532722d13206e36a454809c49c9079e6f209feb57a13b  1275204 assets/night-records/stream/part-008.ts
+            c8748340089bc946512e16f776c466ba411556fae8ce645ddfb03a1ca5364489  1119916 assets/night-records/stream/part-009.ts
+            70f31a12163c3717ad46ab325a28f12c67cbceeec7eab86aeb75ad2515206581  1320136 assets/night-records/stream/part-010.ts
+            744e042c24ad66eb5bd086d94ec28452cceb4818c8c078c5d15d19146da6b998  1156952 assets/night-records/stream/part-011.ts
+            631f176b591d158b50846c34955cc10724d0383e1cfdadcf4fe85d37c72cdc7f  1166352 assets/night-records/stream/part-012.ts
+            54f027be1e684f6eea80fe52e42edba6fa20615b6768e82fdb75dac7a2585058  1371648 assets/night-records/stream/part-013.ts
+            8313870d5c918cd7e60486be073956962f642e8d5977d346ab1b313f1465ce66  1073668 assets/night-records/stream/part-014.ts
+            1676a714b8f0d7375799bdb0d4a66d434cdf046a8f81f7f347bea9c8a0121291  1223880 assets/night-records/stream/part-015.ts
+            bfacfae0fc21cde7c79d54934324c0668f5cdfcceb53ece27f17520f1bb7990b  1214668 assets/night-records/stream/part-016.ts
+            f0a34b65cc7b046b83a024fc6750df92c34dea124e2d309c375da73d6833af2d  1250388 assets/night-records/stream/part-017.ts
+            1afa72a7493ec562291541e8e89ae59ddfb9a5c1feed70dbcec52a2cd8d0f43a  1128564 assets/night-records/stream/part-018.ts
+            3efa455812496a063a36c578de81f80142e67bcd3e8f523a7e30c7bdf491d03d  1214292 assets/night-records/stream/part-019.ts
+            adeccbace9984b8e02c03220d893e0b06f3faa50ad08615014e92d2ed857d03c  1230460 assets/night-records/stream/part-020.ts
+            8389d13dab2c38af751e52473333567ec24d05ea82002425fbf0f45c49f1c7a5  1236664 assets/night-records/stream/part-021.ts
+            00cd6bdf195c01dba57757fafddf0c6c9cda36ca506192b576961764c3a32e7d  1191544 assets/night-records/stream/part-022.ts
+            d14ac39d2ec3c8c04078b5c965f300aa2447f70d6c948e92332d51000f4ded60  1189288 assets/night-records/stream/part-023.ts
+            17a1dd048480c3cc19de91d708e27575c6c22bb146898ce820028b7f85b25367  1242116 assets/night-records/stream/part-024.ts
+            4166a79cb5edc8f671cc5ffb8321389888109fe14f7f64e3a535f8d4093853a1  1196244 assets/night-records/stream/part-025.ts
+            ad6967637dd6b642b864e6db66945beb07a3d72012d04c827a726717a167e077  1239296 assets/night-records/stream/part-026.ts
+            e223009148f7a36b38e81bfee40f01b9435e38dc57025d7b94c88c68bba7a8ba  1159208 assets/night-records/stream/part-027.ts
+            ec3c789355c3122ecfb75bb09b4a5667a18c16d5837452b8e4233cd3064d14a6  1094536 assets/night-records/stream/part-028.ts
+            8c0851b442b6bb17225ba0d6aada7440b1766b2f42927e3a8cd54237955b3dea  1270316 assets/night-records/stream/part-029.ts
+            e94194b8c7130e85831be86b09e07329e5dff2f470bd6716df47a1e553c9e68b  1183460 assets/night-records/stream/part-030.ts
+            0ee914fe183f5100de00ef52467c89d8f9e05bae0ec8f77e48c8a0e3b41afb42  1322768 assets/night-records/stream/part-031.ts
+            ba06163277e944a7dd6edea72b701cf34fb2d6d63ba9c335ec56303202988a28  1035692 assets/night-records/stream/part-032.ts
+            656bc9b8127d70b6f01fe4911381f58ed36a5e45424a7a39dee3e2577d13559f  1328972 assets/night-records/stream/part-033.ts
+            07def66d8fa88aefd519f8a2dd612244320c67a56796953a438eb8d4ca940a5e  1226700 assets/night-records/stream/part-034.ts
+            7237bcd446a669b1d8989c47932e6b6e55b706e355c8714bbd219a73352d3e3c  1262796 assets/night-records/stream/part-035.ts
+            f91d87b0ce18d0f70f938e72861018f4d2d760d3e1c15170ef014191c4f1d638   775876 assets/night-records/stream/part-036.ts
+            011a3117d37acdc2ddaf57c59648fdec350d0802b95c3023987739648f53083f    40483 assets/styles.css
+            5a2dffe78696fdf043b2941aafdc1e7cca6d34c25f3832fae2488eaa13104b46   827188 assets/taxianlu/cover-0150-20.webp
+            7ff484c30943cfffd39eca59bfa9d0da72a787ca45c1fe8a95ad8b0f36ec4057     1611 assets/taxianlu/stream/index.m3u8
+            f931f9454ac514b2d3dba978984e6db0f156967f99f460e033cc56129af7e52c  4852092 assets/taxianlu/stream/part-000.ts
+            244da1ea40fcdee3b7057cf16d22cf48b76a3b033dff937ce94e5c57713c35bd  4241092 assets/taxianlu/stream/part-001.ts
+            bfd24d71df959fdd8cc5ee419d86d306dc237708fa97468356e496db03eb6ccb  4517264 assets/taxianlu/stream/part-002.ts
+            5fb2cf45d65dc319738d62403291774a17dc86f385195230a6c101f0832c9344  3988984 assets/taxianlu/stream/part-003.ts
+            b85742e6f09ec11707813a0f9edcf6deb8aea01d17fac684cb97b053cc5448ac  4209320 assets/taxianlu/stream/part-004.ts
+            aee372cacfab4e11e4893d2a8aaecf17561a3fefbca37f2aa401c622e25696f0  3565608 assets/taxianlu/stream/part-005.ts
+            e8ee65601e54ba2e89860a89e5c399555809d1ccfd6d06aee1f1a34974601955  4948160 assets/taxianlu/stream/part-006.ts
+            fe928d5b9491f97acd7374bbacf2a937aded89e8302cdb21d519a7e2a8091d8d  3393776 assets/taxianlu/stream/part-007.ts
+            548eb1b7f54e773a1a373a9e2e1269ad32979031b05623bb19cdd3016d713fc5  3786696 assets/taxianlu/stream/part-008.ts
+            e61700891fe77e8111c2da8d4108f7c7e3560be2b7c0a6f8dad5e6ca4d9b895d  3421036 assets/taxianlu/stream/part-009.ts
+            cfb0bd02adb252a887199c4947bb8fbfacfa61ab37cc31f94731536c0b25009f  3456004 assets/taxianlu/stream/part-010.ts
+            c93f0407728f6a0ae604c980a1803b9b8a1e1c6ec6bdf1338d9af2d3daa9a5a3  3798728 assets/taxianlu/stream/part-011.ts
+            7baa8d5450f46d807a6eaa6b9bf8ec2c41516847a8cf4394faf1fefcf64e0536  5145748 assets/taxianlu/stream/part-012.ts
+            798b9476ae5bd845aa3968ba3fab7363cf81d06825e6eae653108fb01b704169  4237144 assets/taxianlu/stream/part-013.ts
+            051c76fced28e6917828ebe6444c56380a44db3f33eb3aeaf16bf95c8660595b  4235828 assets/taxianlu/stream/part-014.ts
+            a3d38441b45f30cb3eaea5792333083d8a13f5196201672d74552f3e91a240b3  4140512 assets/taxianlu/stream/part-015.ts
+            8d1a8318fde2ec1e1eea647d653f62ee6ad8e89438fe2caa9e67b459e4159e01  3576324 assets/taxianlu/stream/part-016.ts
+            4240112f5178404353af67b98d2df29b30abcf5ca0f0045c84c2e2078ceb10f8  5030692 assets/taxianlu/stream/part-017.ts
+            207b0ea70386a5363772e011eed305ee1a7bf0f411bbd40b3711085ed0d1b772  4469512 assets/taxianlu/stream/part-018.ts
+            7f17a06ec9933876b77666eaa0c62dab41b3ba93e959e324ac65ff31c1148117  4269292 assets/taxianlu/stream/part-019.ts
+            654ce45e371b1f70a6f1eeb902a891a380f10b415bc332840b4277a3fd891c6d  3991804 assets/taxianlu/stream/part-020.ts
+            2ace7cd05b45528396d24c0443a21d47de99478bb00edba43918616206342eac  4340544 assets/taxianlu/stream/part-021.ts
+            8417e1ca512d1105a60eea088331bc6f52ac81f44938e1b3fca3302c76943953  4523468 assets/taxianlu/stream/part-022.ts
+            69adc6c8cbccefbffbfc37de5f4c701e8217fc1c619ebcaa444a58c471fcf092  3897428 assets/taxianlu/stream/part-023.ts
+            4df17cf6592ca80c6ad88ac0970040faeb6d12f0464ed57fc17eac4f3ee524b2  3054436 assets/taxianlu/stream/part-024.ts
+            affe864a519100fc16c07903eebd6018b47ff95cc4a4429b0f37ef31ffd3fafa  4085052 assets/taxianlu/stream/part-025.ts
+            bfce8981e6c544892e2bda2eed2fd9e425c7d19b857ea57bb7a98d3c9845c049  4149912 assets/taxianlu/stream/part-026.ts
+            e80c5753a02db7e4b28fd55e7dbd7d70b74f79a208838b84f57b192226446e7a  4850212 assets/taxianlu/stream/part-027.ts
+            a04f8edf618a6f351ec10b9e78e03b9903d4cfd13f6227ee71fa02b5caa023d1  4484176 assets/taxianlu/stream/part-028.ts
+            33e52c67f11384e6f9b2b9bc125da47f1fb968c97b97142854334363fdbb5a7f  4229812 assets/taxianlu/stream/part-029.ts
+            684b7f099afff199d2875963a28201bc83d97f87feb76c2e10cfb126893b5e28  4336408 assets/taxianlu/stream/part-030.ts
+            c7415d0db9f437376524b5a49d1cc72db53fd48def4e94bcbca358dac37060e3  4395440 assets/taxianlu/stream/part-031.ts
+            36269ecf6c8910618781a03d96fa7d831c9beb1701b22f2067d4e921f4dc3816  4231316 assets/taxianlu/stream/part-032.ts
+            bbc8bd494271c0736e38b3dbc94bb683f11a3c3f41987e3ff766a83052acfbf0  3584408 assets/taxianlu/stream/part-033.ts
+            c0f461a2aef5d9d17c56b73b378b2207ea167a738098175045b99ae54e065414  3637800 assets/taxianlu/stream/part-034.ts
+            cae3bc46047172c3e29bcab48c1f3feff2e2abecf7014cfb41fb4baa6bd764c1  5137852 assets/taxianlu/stream/part-035.ts
+            23db8b4d0ae47c75090bf10338cc6440c1b7f88699cd3202736c9fe8c112719d  4038616 assets/taxianlu/stream/part-036.ts
+            8fd890f9670b1bbeb013e8eeb0050a7ec14111eaf7f3e19d19482edb8f0e0279  4527980 assets/taxianlu/stream/part-037.ts
+            810c62b3ef597f26b6c46c6ed937c4755625b376e7be7bde670b84da5674fdd3  4347124 assets/taxianlu/stream/part-038.ts
+            1a5433ea8bf89a0df5d6690ba656974640eb73c24d8169eda0e5cc0e41a4a736  4098964 assets/taxianlu/stream/part-039.ts
+            ea69e8a488770a891a8bdf9de66c71b66be293342d71a5ba307270df01786d2f  4343364 assets/taxianlu/stream/part-040.ts
+            30267c08e761e4a44790a108b774102a4d79fa1767adb6d054298975779dc242  3498116 assets/taxianlu/stream/part-041.ts
+            fc0e21fd977dd778ae35bc3ade8704dea5aa5fbb74aa5dd99ccf2cfb259dd120  5051560 assets/taxianlu/stream/part-042.ts
+            03d96df599d2e01bea9a97fe789b1f51adad564bf681f9576077ce14906a0f59  4190144 assets/taxianlu/stream/part-043.ts
+            dcabf1d0482cf706f97bf90f383ddd017cd83b6a987a4d530856e68059fbfac1  3913220 assets/taxianlu/stream/part-044.ts
+            09aedf9d06ebb29b7dd5949a90a24a678b6d9a027720fc973b312241dd75cea5  3697584 assets/taxianlu/stream/part-045.ts
+            9b5e301e15f74c96a592ccafed1f71c49a7459db6c0ee2f710cacb55ef788e4f  4481168 assets/taxianlu/stream/part-046.ts
+            55adf36b124b72b1d4d92d309bac170533900b228fa7333e95633346a7569908  4096332 assets/taxianlu/stream/part-047.ts
+            ee6d32d9ab28b4e648b2310152e945ab26bff7d6db001741f95260626edb82cf  1523740 assets/taxianlu/stream/part-048.ts
+            8d13ba5ae51250d9564ddd2e5445e5a7bcd72e2616f6952a47d580a581e3e36f   715728 assets/three-body/cover-0427-last.webp
+            99a3708d4ba90ff997174f008e2a9c1d606277cf3739226c86d8bfa9ccc45f7e     2301 assets/three-body/stream/index.m3u8
+            727b2e27a433606eb7fe70819db4fa98e2fa99ffe41e4bc4b623c9d0c86fbb07  1341568 assets/three-body/stream/part-000.ts
+            c5e9c3973e2927f4e71a06739e37b34168efee5d3c32ebf7b8c0a06c0863eacb  1169172 assets/three-body/stream/part-001.ts
+            3c4f97f8688bc713705e2eec219f5b6aa152b9b49dd08225019ec82f1f15c524  1246628 assets/three-body/stream/part-002.ts
+            cb86dbf8009068746a3cb0b54566e263adefdceccbd9d47990d7ef8334aa70c6  1186656 assets/three-body/stream/part-003.ts
+            ffc042eb75df252f5441e1e199f3b6d88b528e99f4777e448caf088b50bd552d  1250764 assets/three-body/stream/part-004.ts
+            00bf25eed90a5d9cb7c06dbd8bca10489dfe7c111b3266a83b6d14835a11b7f3  1198688 assets/three-body/stream/part-005.ts
+            8d5af2c2a78e34049776aa4b2f21542bc8878b4489de4059b05e6e0cacc9f551  1203576 assets/three-body/stream/part-006.ts
+            32bc1f8a7a64492355c4d2ae6703c885a81d2df595c21697825d56936112b99e  1223128 assets/three-body/stream/part-007.ts
+            c5a088c4c920fcd63d4090be587ef676793221f92bce0710b82b195b68181a47  1196056 assets/three-body/stream/part-008.ts
+            1dc6c12de998d250e3c0474965c3cae0a20550ae348a84f9be57c86b3d198647  1176692 assets/three-body/stream/part-009.ts
+            3849ac999da79845d59cdc748145e7a078dcb74fdc94814f308937a60ccad78a  1189664 assets/three-body/stream/part-010.ts
+            725e5c2d528122588b8df4b2757424c3087099e5f810e1c27a8a6ae2bd4f1414  1251704 assets/three-body/stream/part-011.ts
+            1fea4d495a9f2752dad083bb60bf94e051c33d79192b777bd4304be1982b7bb6  1241928 assets/three-body/stream/part-012.ts
+            5ca768bbdc7a53ef84ee9847343131931379f91f96028a65e7dc27d4eb889e68  1193612 assets/three-body/stream/part-013.ts
+            9ad7e586cecc630579c2d53762316eb272ce0005d8a0fade83b45cfe44e21cc8  1183084 assets/three-body/stream/part-014.ts
+            0af8a9b96dfb385f93330f8859e8830995e2a49d587f192cceefc00868966475  1138340 assets/three-body/stream/part-015.ts
+            f3c036091cf3935e1cff0b8efff1b409fedaeb459101e4a40b4f3325819d7e94  1353600 assets/three-body/stream/part-016.ts
+            c4b2717527d9f72801d7ecfcdf6febeb15814fd8d6e538658e52fccefbe46a15  1146048 assets/three-body/stream/part-017.ts
+            754b27245de241c1a4defcb19f4d88b503dbb9ad101898a2a58dcd2e98e228d6  1190228 assets/three-body/stream/part-018.ts
+            a7115d859b1f88bc61731bdaeb7278bb3e0590c96945a1436cdfa96f9719c7de  1204328 assets/three-body/stream/part-019.ts
+            5a5f9730e863e8fa81590271ff0973f062d68b74d8d20f44506173d68b0e76cd  1145296 assets/three-body/stream/part-020.ts
+            1ffa8b198ae03bdd7af425e49be3cdb8a2eab59e901af6736c8c1b4588e2c2f6  1326904 assets/three-body/stream/part-021.ts
+            5b9afbb236dcb4c5c50b4604384afb2fbccab1f32dba7e5063a239cf2b561e34  1182520 assets/three-body/stream/part-022.ts
+            641883728d81be4c4ad039599fcf78b6b6513a6d79f68bf4060d653e6becf7f2  1126308 assets/three-body/stream/part-023.ts
+            7639d10bc9cc8a3db1f12fd9599bd724e431dc3f70b247fd1d823339f0a5d31a  1337056 assets/three-body/stream/part-024.ts
+            2a010be2aaf3829164adc7d76b0f1152bcfc76f2053e584546a29c971de905b5  1140784 assets/three-body/stream/part-025.ts
+            57f2ccc66b2e04e834524e381f07b2aaf4e9d2700c996846c9fc3408d81e41ea  1257908 assets/three-body/stream/part-026.ts
+            a0e1784dd291cfb8bf55e37f25f1b8d344dca0eccc305eec4cf46650b857a460  1209216 assets/three-body/stream/part-027.ts
+            f88fbc0b497d52b084addf24d47a724f192ef8c8faa41cb2d05c8ea75843f6ab  1189100 assets/three-body/stream/part-028.ts
+            7ddf5a21d9684f1268432ceec807e08d0482b8e8606179f53723bccdcf31fbf6  1141912 assets/three-body/stream/part-029.ts
+            c5dfbfd827ed147888ecdeae5b6c154ca467b40ea8da7ba71a7f4239731a9d43  1299832 assets/three-body/stream/part-030.ts
+            f98e1e3f5ccab29eac2cdea0da8e7882079f92b3e22be592106f25927db9cbc1  1183836 assets/three-body/stream/part-031.ts
+            3ed1e8cef1523c9c3ef45e01064d353a937d016bed320ec7b2d79be8ace743d0  1214480 assets/three-body/stream/part-032.ts
+            71652ddae7d91e3ab529845830128898c6191b68418b6d3d016875c4a417d7d2  1130444 assets/three-body/stream/part-033.ts
+            98c3402c8e9096e54a30753ce46f075d4fbb1a9e9b2f9e6cb1a1d0e598dd25ed  1255276 assets/three-body/stream/part-034.ts
+            8ca32f83567b5ca0cfd4cec80f97be6824a4a84bfd03b4aefd42177df93880f0  1188536 assets/three-body/stream/part-035.ts
+            c641567c23362cbc6c9c48377f508e6ab9a3f551b0e28009fdc6347eb52ad605  1243808 assets/three-body/stream/part-036.ts
+            cd8cf7c93bc0159bcdbabd0d7fc131b981def4d9d4551faf5cfe256871a76152  1176316 assets/three-body/stream/part-037.ts
+            7428b38960b4cd53250ba23599a719d09d3af4a89293a410ff60420c608ef12f  1186280 assets/three-body/stream/part-038.ts
+            bc34ffc635ed90ef41608df42b30043544bb2af50aa183014a52d1a19f1b7e40  1199440 assets/three-body/stream/part-039.ts
+            0b97503198b92ca378444666a898b9551d647b2a9963f4d8a45e6b5d7d5ea7e0  1234408 assets/three-body/stream/part-040.ts
+            3ef5a50a819292a81ec0fa90c044a25c19f6eac3bd40b40524cb87dc52942793  1171052 assets/three-body/stream/part-041.ts
+            6a56b239fc465f2be74a485a725b738f3e92000d9142d6f62dd6a8a9cbdc3c98  1204140 assets/three-body/stream/part-042.ts
+            97ed1262802a1ff3d74a546f83100f518c00ae763686518de7db620eb5c91a39  1183084 assets/three-body/stream/part-043.ts
+            d875d984a73673290308d04dcedbe93cce663ff925110f2d8aa5154ddfc4316f  1245688 assets/three-body/stream/part-044.ts
+            92177b4180c0f6a94526576c4f4d416ed5fffa3cb41a8143d503daf7f97eb903  1214668 assets/three-body/stream/part-045.ts
+            4583d86f4980b16cb8ee546aeb1ea6197b8de1ae311e71a28d374fa210d54c40  1251516 assets/three-body/stream/part-046.ts
+            c7b3155d8105fe903ba2b53c04f8fa0d01b4113b854eeb486107422b59de653e  1208276 assets/three-body/stream/part-047.ts
+            c058b0f195ccdd11dd544f4efd1654f5368c39c1d9c7933af1fae3455e981c3f  1137588 assets/three-body/stream/part-048.ts
+            3b4deb5777639233db859810ce2b9ce3fa5d9fcc00cdf6dcbd464e33b1657d76  1213540 assets/three-body/stream/part-049.ts
+            d4cf26817859f4c350b4826b825c0e2471f320f1372e9f71d08b9b64adf0d3be  1267684 assets/three-body/stream/part-050.ts
+            ad3b76216ab38d023f61da05c16c8b18d62f6bbe6bcf8e38bc2a0a9a579cd116  1259036 assets/three-body/stream/part-051.ts
+            001fcedec45bdd524e4fb4071ff8ba9f55d5c64dffe26874e7d0a53d2b4203c2  1106568 assets/three-body/stream/part-052.ts
+            c6bd5f6019c7e1fa626b6868005c4757bd3096f61f3013af97aecfb80ce2ba62  1316376 assets/three-body/stream/part-053.ts
+            fa133e45d66c2a7aca935f5952b46fd943295e1eedbf033348472bc1879a03f0  1151876 assets/three-body/stream/part-054.ts
+            2378206dd3c716e8da4ebe6e23f2eb67755276ffe7004321abdba0facde079d9  1203012 assets/three-body/stream/part-055.ts
+            a1635b98cdef22beb1106e10002f4766fa04541fd4b224416ab9b2f637d41db2  1178008 assets/three-body/stream/part-056.ts
+            5c0086b3883b52f89c5cc566f3e6be0f904ce44953a474e695c97529ff90ffe6  1229520 assets/three-body/stream/part-057.ts
+            6f6c426f39b0e957fcf2ee7ea875d926aa1f72e25cb7683e10ecc3edde23c28e  1112208 assets/three-body/stream/part-058.ts
+            4d1339f7dcd4188a055badc7d52e47e7d4a34563852fd0365308afd107c15d3d  1291936 assets/three-body/stream/part-059.ts
+            ba149457f5b0b8020fd9fdad58e4798be4380fa093c7d38045571d2167ffe1e8  1221624 assets/three-body/stream/part-060.ts
+            256f9c07cee80751fd708470f9264cdc06805c9156529d52cdc45a1865f54c12  1217864 assets/three-body/stream/part-061.ts
+            8a0435ba06728d179a708f0137ae7b689908b526403a4f0049c41eb5aac84939  1171992 assets/three-body/stream/part-062.ts
+            501c6a02994fbb8f5938e0d9d945c8bcf788b6e43b7ae5648f0ed0d5587f9ba4  1224820 assets/three-body/stream/part-063.ts
+            b5d1b19e9389e431ea402b84f32f2e35c21f80dd704388f55a455effa65f3c29  1285168 assets/three-body/stream/part-064.ts
+            5e349baa049aa8691be13ab0cebd7594e04f9b1fa44f1cda709e6de24098177e  1146612 assets/three-body/stream/part-065.ts
+            ae9ee253d0617954aeec5aadd56dec0acfe4d847fdc9968ee2ca7ea2031e8ff5  1237792 assets/three-body/stream/part-066.ts
+            2c57c0a3d6129b2aaed84e2a0cb6a07d5c4be6bab4265a4817e188cac56b556b   625100 assets/three-body/stream/part-067.ts
+            a6c3955fc561b02f9d6df92913c87617d99f69692fd4ac4625cabdbc1784178e   588628 assets/three-body/stream/part-068.ts
+            127e182a65d0198a7542f1e13668c80e4ba474a48decff1217398ab459c2f2f8  1274828 assets/three-body/stream/part-069.ts
+            5791462b2822a136211ff47a6393729d1d4d9314a93f2dc98b4b939ed4dd7bee  1124804 assets/three-body/stream/part-070.ts
+            2d08de623634a953bd72da945e15d98d8d68b87d55226e2367c6fd5c8b4532ae     4512 assets/three-body/stream/part-071.ts
+            7a838d86199d47b4ffc439241fd7b997f2dbb223634124bfcb3e9aa7854d83d7      307 assets/vendor/README.txt
+            b86f697595814cf254b3c567c3cc3418aa322bc8233b3965f2cfe1fada57ec66  1301862 assets/vendor/hls-1.6.13.js
+            ca8773cf798c7ed997d4dd7c8e23c348699f8d5b7462636694cc14de6cda12db     1338 assets/vendor/hls-LICENSE.txt
+            23772de4c1e7b9e2984386ee5e201f082ee7360d9dfb5caec8578f9f5938ec8e   451224 assets/vertical-drama/cover-0110.webp
+            f5c2743a41cb11f4d9412fa8872d07b242697199233fc9cae9a369cda1cb2474     1101 assets/vertical-drama/stream/index.m3u8
+            aa7930a176761314e1821bcdfad7e2e11d35e42cff91bae07bfb787c253cf397  1213728 assets/vertical-drama/stream/part-000.ts
+            d46c2924e9d39da92567e1851dc9316e0e4071b5aac0eab9630eca59030c2df5   931916 assets/vertical-drama/stream/part-001.ts
+            ec1e5ffba997493832de835c414d4fb46fac144211f0a05779afba14e1a3746d   962748 assets/vertical-drama/stream/part-002.ts
+            440c7ad5dd63e9d54476a9982b039128a9e86fb0b9845e4740866e32a327b57e  1282724 assets/vertical-drama/stream/part-003.ts
+            bbaab777e3802ef0de25b3bc5f6cb154309c0b3d4d0b3203c413e0b4feef5ab4  1187408 assets/vertical-drama/stream/part-004.ts
+            ecd58c2a7b5c7561675650a634f68ed27ea61d6b793b91e90f0833bd2e9d9d14   758580 assets/vertical-drama/stream/part-005.ts
+            b35603b11c185af659a42cca7f6365244290720ade62777590cff64560d34a48  1147928 assets/vertical-drama/stream/part-006.ts
+            1c19665108372ecf8418ad7c789951753d18bad76cc7fd311d5665150979e298   958988 assets/vertical-drama/stream/part-007.ts
+            324604fde4651f0e9ae7fb98766ad0a3783e2c42a99c2b87bfa28fd4f7884e30   728500 assets/vertical-drama/stream/part-008.ts
+            72dedfedcce980ba25580eed02831865b2e7debfb17f8a333f8e6d758af66e7d   957296 assets/vertical-drama/stream/part-009.ts
+            d89c3fd5538b9d6562aa93d26667393898507e33b550a671b77e2009346f2cf7  1223692 assets/vertical-drama/stream/part-010.ts
+            01d48460cf210ef27068be39b8664a4188dda17966c90ca2bec48ca465d09f3e  1241740 assets/vertical-drama/stream/part-011.ts
+            c28dbbbf7c36c870b13e7f06fbfa434091e446c159db5bb9abaa85d28cbc7503  1327844 assets/vertical-drama/stream/part-012.ts
+            9b8e217c627628d040e6d2f73e1cd8c688cdbf19f08a58988db226315e1045bc  1177068 assets/vertical-drama/stream/part-013.ts
+            1708baccf9a53153a5f1faf9a2d5754c18a33aa8e6a4f85b24b390187178e0d7  1239296 assets/vertical-drama/stream/part-014.ts
+            17ba51ddce750bc7def133a77f2bc0420f4ac7fdb7a57bec90af341006d13266   909544 assets/vertical-drama/stream/part-015.ts
+            5d2a9bff9675d63cc445875bfb8bad9315a63c174dd782da919fec03150fbd52   784336 assets/vertical-drama/stream/part-016.ts
+            3fe79a88ac29176d09f817cf0f3cb13ff2551430e5e611c5e70cdc3a8b0d50e6   849196 assets/vertical-drama/stream/part-017.ts
+            a6831a5931b70448d90c861d08b7725611587dd9d015802d4cc8ecde0e7406a2   927592 assets/vertical-drama/stream/part-018.ts
+            bae4bcd0481f8b4de3cade276e3a0f6bcb0942efb0c4a470084d6b38e92c75d6  1164096 assets/vertical-drama/stream/part-019.ts
+            08cb2ef83baa5aee8e4de8223f179401c7af4154656bb8d2a6bfd48660118e92  1082128 assets/vertical-drama/stream/part-020.ts
+            1bfa0b5c275211334a360b4d230a9ba1e3e809f5d901dcdc61b895d3228d61ed  1341568 assets/vertical-drama/stream/part-021.ts
+            6bfdbbb81968f66e49707ca925cc56023df9c062edefc3c7c663bd723cd1b865  1025352 assets/vertical-drama/stream/part-022.ts
+            6b4b6c72411be317aec3ae019825a8e67b710a594675b28b4c8ef3e7fdaee67b   724928 assets/vertical-drama/stream/part-023.ts
+            58df606b2d4fd380a5ed4d85cd5a80d773972e5f992403b043410df5582ff872   746924 assets/vertical-drama/stream/part-024.ts
+            ab254dda3eedbb547a4c3613cf870e5135f5b9a8e0d9b2485df503736f663282  1011816 assets/vertical-drama/stream/part-025.ts
+            72718fd29a8f2ca245100377d4e5c701b4198a0fdab37efaf226a31f7cf2d313  1144168 assets/vertical-drama/stream/part-026.ts
+            d6baac73b884fbe793ca249cc172383ebb2eb3786057604eee7336bb3686e17c   938308 assets/vertical-drama/stream/part-027.ts
+            13c293f6ce8d71990e223e25f18e3ab74f5c7011a690a4a2c4da7ae08799aa74   828328 assets/vertical-drama/stream/part-028.ts
+            c3df2fe08c9dec6117bcfcc5c6db519e7d0a65532ad8fd4c7e68e1f142f703ba   778696 assets/vertical-drama/stream/part-029.ts
+            c4591a48578062338b33b44ff9bbefb522b463d9d479076752e4241db18af8fd   708760 assets/vertical-drama/stream/part-030.ts
+            34b9a9229cc71260f6d74c96ad639a70c04a89dfb481029ebc31e73c5c6b9905   175216 assets/vertical-drama/stream/part-031.ts
+            d2c6fb7c2a60fba50be0cf13791aed5ffe3de7cf85a39a82d575f91f080171c8   282538 assets/zhan-yao-qi-xue/cover-0011.webp
+            5ba0d391200a9de02cfb5a46388f78776cd0446d4873854b861aececc7a5c4ac      867 assets/zhan-yao-qi-xue/stream/index.m3u8
+            a0691d34571a6af94375d79886d4c6a2d79b3e9e5f38f79084bf5da9020f9826  6133876 assets/zhan-yao-qi-xue/stream/segment-000.ts
+            373e6482123ec6cbaa3f0a82b94288699f9bc3e120d589fb8c1983ea39a12cba  3696080 assets/zhan-yao-qi-xue/stream/segment-001.ts
+            e18b3616248b6939fd61b62d98d6377e2c537f725b9130d791bd28dfde4e7a12  3735748 assets/zhan-yao-qi-xue/stream/segment-002.ts
+            633082138c979477b9f890ee88c498b8dd632a828398dbb8b3a7b9cf3619f318  6319432 assets/zhan-yao-qi-xue/stream/segment-003.ts
+            c4b0cad1fa4dc450d77bd901c47aa04f9e399c51c19eb4a546aa31799daaef4c  3213672 assets/zhan-yao-qi-xue/stream/segment-004.ts
+            cb989383c40757f6c96e23954a535e60655c9fa8b7a6965699f97977abde55c2  3168176 assets/zhan-yao-qi-xue/stream/segment-005.ts
+            43b26228dc944e224a36d5317482904e53d2d1728bda86e856dbc91670def40a  6681332 assets/zhan-yao-qi-xue/stream/segment-006.ts
+            7c55beba44e50c21472dc4bcb237498c4be8a3d986d6fe2050b9f2c0655af44c  1809688 assets/zhan-yao-qi-xue/stream/segment-007.ts
+            fe56b7e61bbe6647ddf881448b07f424e07b4cefcda26b448c68a58e9104fb54  4179428 assets/zhan-yao-qi-xue/stream/segment-008.ts
+            10e219a276b85444a09497efd643e5a5381b26915e196c57224e48cb50680a93  4206688 assets/zhan-yao-qi-xue/stream/segment-009.ts
+            c1aef56aadcccacc1223db7c9598fee9fbc90bd30c7df251bf77bb8a86b2ed0d  5730240 assets/zhan-yao-qi-xue/stream/segment-010.ts
+            c3c7e7b83be2559685e231700b2a4211cef653b8713e3499609a709ae6fb0eca  3164980 assets/zhan-yao-qi-xue/stream/segment-011.ts
+            226cf1559f88a8cc11545531218ee01dabfe4324bd8049f82e6c7b9b17d80c41  4142392 assets/zhan-yao-qi-xue/stream/segment-012.ts
+            9f302e1f7da5c8bb9918fe146a199759baa39430e8febf4772aab76a71c3f3d5  8416384 assets/zhan-yao-qi-xue/stream/segment-013.ts
+            0a112bc1f8c4a9cfa7e34447c435467b9c47bf631be23cdbce23fd94f34e096f  1788444 assets/zhan-yao-qi-xue/stream/segment-014.ts
+            763a8a12b6b5dd2eef49c5a604bad799b43bae493a44470a072737c53134d5cd  2553416 assets/zhan-yao-qi-xue/stream/segment-015.ts
+            6374b296f40dc9f42ff56bb3d9d08e4cd00fec5ba2b3f6fbba2a51445bf86c24  4577988 assets/zhan-yao-qi-xue/stream/segment-016.ts
+            510593717044ea344b89ac7e59c88994e5ab2eb44b7956fc3293bb50681dc32b  5007192 assets/zhan-yao-qi-xue/stream/segment-017.ts
+            c7b0fb38feed072356867841e17858f7131bf2a9cf924e06c506df6287328840  2713404 assets/zhan-yao-qi-xue/stream/segment-018.ts
+            b9f80c0b90c4f67a92c1839c42216b14e709f7a60d27de207a21bfde06cd5c65  4634764 assets/zhan-yao-qi-xue/stream/segment-019.ts
+            f8bc8b9ac88976100d3e4ac37548ce416997dc270a56e1feb329f3117d07fa35  5642632 assets/zhan-yao-qi-xue/stream/segment-020.ts
+            0dae26899eef4f2c0e13a78dd4b6dd56c18d694030690186846c6a076b30f621  1134204 assets/zhan-yao-qi-xue/stream/segment-021.ts
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 index.html
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 works/felt-animation/index.html
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 works/judgment-game/index.html
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 works/mystery/index.html
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 works/night-records/index.html
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 works/taxianlu/index.html
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 works/three-body/index.html
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 works/vertical-drama/index.html
+            ccc21d3811ccc0989e7247ec7aa29a7a78999dbc9ef2e760bf09513319d53d7d      932 works/zhan-yao-qi-xue/index.html
         run: |
-          from pathlib import Path
           from concurrent.futures import ThreadPoolExecutor
-          from urllib.request import urlopen
-          import hashlib, os, time
+          from http.client import HTTPException
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          import gzip, hashlib, io, os, time
 
-          # Only the 312 public assets of this portfolio snapshot. Never download a source archive.
           origin = "https://luying-huang-film-portfolio.lunar-rat-1021.chatgpt.site/"
-          files = """404.html
-          assets/app.js
-          assets/content.json
-          assets/favicon.svg
-          assets/felt-animation/cover-0213-20.webp
-          assets/felt-animation/stream/index.m3u8
-          assets/fonts/README.txt
-          assets/fonts/dm-sans-400.ttf
-          assets/fonts/dm-sans-600.ttf
-          assets/fonts/portfolio-script.ttf
-          assets/fonts/sans-OFL.txt
-          assets/fonts/script-OFL.txt
-          assets/judgment-game/cover-0115-60.webp
-          assets/judgment-game/stream/index.m3u8
-          assets/media-stream.js
-          assets/mystery/cover-last-frame.webp
-          assets/mystery/ep01-web.mp4
-          assets/night-records/cover-0020-clean.webp
-          assets/night-records/stream/index.m3u8
-          assets/styles.css
-          assets/taxianlu/cover-0150-20.webp
-          assets/taxianlu/stream/index.m3u8
-          assets/three-body/cover-0427-last.webp
-          assets/three-body/stream/index.m3u8
-          assets/vendor/README.txt
-          assets/vendor/hls-1.6.13.js
-          assets/vendor/hls-LICENSE.txt
-          assets/vertical-drama/cover-0110.webp
-          assets/vertical-drama/stream/index.m3u8
-          assets/zhan-yao-qi-xue/cover-0011.webp
-          assets/zhan-yao-qi-xue/stream/index.m3u8
-          index.html
-          works/felt-animation/index.html
-          works/judgment-game/index.html
-          works/mystery/index.html
-          works/night-records/index.html
-          works/taxianlu/index.html
-          works/three-body/index.html
-          works/vertical-drama/index.html
-          works/zhan-yao-qi-xue/index.html""".splitlines()
-          for row in """assets/felt-animation/stream/part- 38
-          assets/judgment-game/stream/part- 22
-          assets/night-records/stream/part- 37
-          assets/taxianlu/stream/part- 49
-          assets/three-body/stream/part- 72
-          assets/vertical-drama/stream/part- 32
-          assets/zhan-yao-qi-xue/stream/segment- 22""".splitlines():
-              prefix, count = row.split()
-              files.extend(f"{prefix}{i:03}.ts" for i in range(int(count)))
-
           root = Path("site")
+          template = """<!doctype html>
+          <html lang="zh-CN">
+          <head>
+          <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta name="theme-color" content="#fcfcfa">
+          <meta name="description" content="黄璐颖的个人影像作品集。浏览 AI 影视创作、动画与短剧作品，求职方向：AI 影视导演 / 创意策划。">
+          <title>黄璐颖 · 影像创作集</title>
+          <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+          <link rel="preload" href="/assets/fonts/portfolio-script.ttf" as="font" type="font/ttf" crossorigin>
+          <link rel="stylesheet" href="/assets/styles.css">
+          <script type="module" src="/assets/app.js"></script>
+          </head>
+          <body><a class="skip-link" href="#main">跳至主要内容</a><div id="app"><main class="loading" id="main"><p>正在打开影像创作集…</p></main></div><noscript><p class="loading">请开启 JavaScript 以查看作品内容。</p></noscript></body>
+          </html>
+          """.encode("utf-8")
+          entries = {}
+          for row in os.environ["PUBLIC_FILES"].splitlines():
+              if not row.strip():
+                  continue
+              sha, size, name = row.split()
+              if Path(name).is_absolute() or ".." in Path(name).parts or name in entries:
+                  raise ValueError("Invalid path " + name)
+              entries[name] = (sha, int(size))
+          files = sorted(entries)
+          if len(files) != 312:
+              raise ValueError("Expected 312 entries. Copy the entire workflow.")
+
+          def download(name, size, attempt):
+              media = name.endswith((".mp4", ".ts"))
+              headers = {"Accept-Encoding": "identity", "Cache-Control": "no-cache, no-transform",
+                         "User-Agent": "LUIN-LIN-portfolio-publisher/2.0"}
+              url = origin + name
+              if attempt:
+                  url += "?portfolio-retry=" + str(attempt)
+              # Request bounded ranges for video on the first try, a regular GET on the
+              # second, and smaller chunks for large files after a partial transfer.
+              ranged = media and attempt != 1
+              chunk = 1024 * 1024 if ranged and attempt >= 2 else size
+              result = bytearray()
+              for start in range(0, size, chunk):
+                  end = min(start + chunk, size) - 1
+                  if ranged:
+                      headers["Range"] = f"bytes={start}-{end}"
+                  with urlopen(Request(url, headers=headers), timeout=75) as response:
+                      if response.geturl() != url:
+                          raise ValueError("Unexpected redirect")
+                      status = response.status
+                      if status == 206:
+                          if not ranged or response.headers.get("Content-Range") != f"bytes {start}-{end}/{size}":
+                              raise ValueError("Unexpected byte range")
+                      elif status != 200:
+                          raise ValueError(f"HTTP {status}")
+                      encoding = response.headers.get("Content-Encoding", "identity").lower()
+                      data = response.read(size + 65536)
+                      if encoding == "gzip":
+                          with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
+                              data = stream.read(size + 1)
+                      elif encoding != "identity":
+                          raise ValueError("Unexpected content encoding")
+                      if status == 200:
+                          return data
+                      if len(data) != end - start + 1:
+                          raise ValueError(f"Short range, received {len(data)} bytes")
+                      result.extend(data)
+              return bytes(result)
+
           def fetch(name):
+              sha, size = entries[name]
               path = root / name
               path.parent.mkdir(parents=True, exist_ok=True)
               for attempt in range(4):
                   try:
-                      with urlopen(origin + name, timeout=90) as response:
-                          if response.geturl() != origin + name or response.status != 200:
-                              raise RuntimeError("Unexpected response for " + name)
-                          data = response.read(25 * 1024 * 1024)
+                      data = template if name.endswith(".html") else download(name, size, attempt)
+                      actual = hashlib.sha256(data).hexdigest()
+                      if len(data) != size or actual != sha:
+                          raise ValueError(f"expected {size} bytes / {sha[:14]}, received {len(data)} / {actual[:14]}")
                       path.write_bytes(data)
-                      return name.encode() + bytes([0]) + hashlib.sha256(data).digest()
-                  except OSError:
-                      if attempt == 3:
-                          raise
+                      return True
+                  except (OSError, HTTPException, EOFError, ValueError) as error:
+                      reason = f"{name} — {error}"
+                      if attempt == 3 or name.endswith(".html"):
+                          print("::error title=File check failed::" + reason, flush=True)
+                          return False
+                      print(f"Retry {attempt + 1}: {reason}", flush=True)
                       time.sleep(2 ** attempt)
+              return False
 
+          # Validate the exact same snapshot as version 1, including generated pages.
           digest = hashlib.sha256()
-          with ThreadPoolExecutor(max_workers=5) as pool:
-              for record in pool.map(fetch, sorted(files)):
-                  digest.update(record)
+          for name in files:
+              digest.update(name.encode() + bytes([0]) + bytes.fromhex(entries[name][0]))
           if digest.hexdigest() != "d98d60f086f9c8338382eb4ebb5302f8c1a7d836711dd56e63c62c93159583ed":
-              raise RuntimeError("原站内容有变化，已停止发布。请更新迁移配置文件。")
-          print(f"已核对 {len(files)} 个文件。")
-
+              raise ValueError("Incomplete or changed manifest. Copy the entire workflow.")
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              checks = list(pool.map(fetch, files))
+          if not all(checks):
+              raise RuntimeError("Failed file checks: " + ", ".join(n for n, ok in zip(files, checks) if not ok))
+          print(f"Verified {len(files)} files including the 8 films.")
           # Mount either at username.github.io or under the chosen GitHub Pages repository.
           owner, repo = os.environ["GITHUB_REPOSITORY"].split("/")
           base = "" if repo.lower() == owner.lower() + ".github.io" else "/" + repo
