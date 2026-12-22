@@ -1,0 +1,130 @@
+name: Publish portfolio
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Copy and verify the 8 films and site files
+        shell: python
+        run: |
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.request import urlopen
+          import hashlib, os, time
+
+          # Only the 312 public assets of this portfolio snapshot. Never download a source archive.
+          origin = "https://luying-huang-film-portfolio.lunar-rat-1021.chatgpt.site/"
+          files = """404.html
+          assets/app.js
+          assets/content.json
+          assets/favicon.svg
+          assets/felt-animation/cover-0213-20.webp
+          assets/felt-animation/stream/index.m3u8
+          assets/fonts/README.txt
+          assets/fonts/dm-sans-400.ttf
+          assets/fonts/dm-sans-600.ttf
+          assets/fonts/portfolio-script.ttf
+          assets/fonts/sans-OFL.txt
+          assets/fonts/script-OFL.txt
+          assets/judgment-game/cover-0115-60.webp
+          assets/judgment-game/stream/index.m3u8
+          assets/media-stream.js
+          assets/mystery/cover-last-frame.webp
+          assets/mystery/ep01-web.mp4
+          assets/night-records/cover-0020-clean.webp
+          assets/night-records/stream/index.m3u8
+          assets/styles.css
+          assets/taxianlu/cover-0150-20.webp
+          assets/taxianlu/stream/index.m3u8
+          assets/three-body/cover-0427-last.webp
+          assets/three-body/stream/index.m3u8
+          assets/vendor/README.txt
+          assets/vendor/hls-1.6.13.js
+          assets/vendor/hls-LICENSE.txt
+          assets/vertical-drama/cover-0110.webp
+          assets/vertical-drama/stream/index.m3u8
+          assets/zhan-yao-qi-xue/cover-0011.webp
+          assets/zhan-yao-qi-xue/stream/index.m3u8
+          index.html
+          works/felt-animation/index.html
+          works/judgment-game/index.html
+          works/mystery/index.html
+          works/night-records/index.html
+          works/taxianlu/index.html
+          works/three-body/index.html
+          works/vertical-drama/index.html
+          works/zhan-yao-qi-xue/index.html""".splitlines()
+          for row in """assets/felt-animation/stream/part- 38
+          assets/judgment-game/stream/part- 22
+          assets/night-records/stream/part- 37
+          assets/taxianlu/stream/part- 49
+          assets/three-body/stream/part- 72
+          assets/vertical-drama/stream/part- 32
+          assets/zhan-yao-qi-xue/stream/segment- 22""".splitlines():
+              prefix, count = row.split()
+              files.extend(f"{prefix}{i:03}.ts" for i in range(int(count)))
+
+          root = Path("site")
+          def fetch(name):
+              path = root / name
+              path.parent.mkdir(parents=True, exist_ok=True)
+              for attempt in range(4):
+                  try:
+                      with urlopen(origin + name, timeout=90) as response:
+                          if response.geturl() != origin + name or response.status != 200:
+                              raise RuntimeError("Unexpected response for " + name)
+                          data = response.read(25 * 1024 * 1024)
+                      path.write_bytes(data)
+                      return name.encode() + bytes([0]) + hashlib.sha256(data).digest()
+                  except OSError:
+                      if attempt == 3:
+                          raise
+                      time.sleep(2 ** attempt)
+
+          digest = hashlib.sha256()
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              for record in pool.map(fetch, sorted(files)):
+                  digest.update(record)
+          if digest.hexdigest() != "d98d60f086f9c8338382eb4ebb5302f8c1a7d836711dd56e63c62c93159583ed":
+              raise RuntimeError("原站内容有变化，已停止发布。请更新迁移配置文件。")
+          print(f"已核对 {len(files)} 个文件。")
+
+          # Mount either at username.github.io or under the chosen GitHub Pages repository.
+          owner, repo = os.environ["GITHUB_REPOSITORY"].split("/")
+          base = "" if repo.lower() == owner.lower() + ".github.io" else "/" + repo
+          if base:
+              for name in files:
+                  if name.endswith((".html", ".css", ".json")):
+                      p = root / name
+                      p.write_text(p.read_text().replace("/assets/", base + "/assets/"))
+              p = root / "assets/app.js"
+              js = p.read_text()
+              js = js.replace("location.pathname", f"location.pathname.slice({len(base)})")
+              js = js.replace("'/assets/content.json'", "'" + base + "/assets/content.json'")
+              js = js.replace('`/works/', '`' + base + '/works/')
+              js = js.replace('href="/', 'href="' + base + '/')
+              p.write_text(js)
+          print("Ready for GitHub Pages", base + "/")
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
